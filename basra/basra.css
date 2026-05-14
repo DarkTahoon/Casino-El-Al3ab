@@ -1,0 +1,71 @@
+body { overflow-y: auto !important; overflow-x: hidden; }
+
+.table-logo { font-family: 'Cinzel', serif; color: #c9a84c; text-shadow: 0 0 20px rgba(201,168,76,0.3); letter-spacing: 0.1em; }
+
+.bs-table {
+    background: radial-gradient(circle at center, #0f512c 0%, #062b16 100%);
+    border: 6px solid #5a3a11;
+    box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 80px rgba(0,0,0,0.9);
+}
+
+/* Avatar Styling */
+.dealer-avatar {
+    width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.1);
+    background-color: #0a0000;
+}
+
+/* Playing Cards */
+.playing-card {
+    width: 85px; height: 120px; border-radius: 8px; position: relative;
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.selectable-card { cursor: pointer; }
+.selectable-card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+
+/* Selection Highlights */
+.card-selected {
+    transform: translateY(-15px) !important;
+    box-shadow: 0 0 0 4px #eab308, 0 10px 25px rgba(234, 179, 8, 0.5) !important;
+}
+.floor-selected {
+    transform: scale(1.1) !important;
+    box-shadow: 0 0 0 4px #3b82f6, 0 10px 25px rgba(59, 130, 246, 0.5) !important;
+}
+
+.card-disabled { pointer-events: none; opacity: 0.8; filter: grayscale(0.5); }
+.card-enter { opacity: 0; transform: translateY(-20px) scale(0.9); }
+
+.card-face { background: #fff; width: 100%; height: 100%; border-radius: 8px; position: relative; border: 1px solid #ccc; }
+.card-back {
+    background: linear-gradient(135deg, #1a237e 25%, #0d47a1 25%, #0d47a1 50%, #1a237e 50%, #1a237e 75%, #0d47a1 75%, #0d47a1 100%);
+    background-size: 20px 20px; width: 100%; height: 100%; border-radius: 8px; border: 2px solid #fff;
+}
+
+.card-face.red { color: #dc2626; } .card-face.black { color: #171717; }
+.c-rank { position: absolute; font-weight: 800; font-size: 18px; line-height: 1; }
+.c-suit { position: absolute; font-size: 14px; }
+.tl-rank { top: 4px; left: 6px; } .tl-suit { top: 22px; left: 6px; }
+.br-rank { bottom: 4px; right: 6px; transform: rotate(180deg); } .br-suit { bottom: 22px; right: 6px; transform: rotate(180deg); }
+.c-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: 0.2; }
+
+/* Betting Chips */
+.bet-chip {
+    width: 50px; height: 50px; border-radius: 50%; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border: 3px dashed rgba(255,255,255,0.4); box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: transform 0.1s;
+}
+.bet-chip:active { transform: scale(0.9); }
+.bet-chip:hover { transform: translateY(-4px); }
+.chip-50 { background: #4b5563; color: white; } .chip-100 { background: #dc2626; color: white; }
+.chip-500 { background: #2563eb; color: white; } .chip-1k { background: #eab308; color: black; border-color: rgba(0,0,0,0.4); }
+
+.deal-btn { background: linear-gradient(135deg, #e8c86e 0%, #c9a84c 50%, #9c7a2d 100%); border: 2px solid #fff; }
+.deal-btn:active { transform: scale(0.95); }
+
+/* Messages */
+.msg-show { opacity: 1 !important; transform: translate(-50%, -50%) scale(1) !important; }

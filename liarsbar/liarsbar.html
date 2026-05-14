@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liar's Bar | Casino El Al3ab</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Playfair+Display:wght@400;700;900&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../style.css"> 
+    <link rel="stylesheet" href="liarsbar.css">
+</head>
+<body class="bg-[#050505] text-white min-h-screen relative flex flex-col items-center py-12 px-4 font-poppins">
+
+
+    <div id="cards-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header -->
+    <div class="w-full max-w-5xl flex justify-between items-center mb-6 relative z-50">
+        <button onclick="LiarsGame.backToLobby()" class="glass px-6 py-3 rounded-2xl text-gray-300 hover:text-white font-bold transition-all hover:bg-white/10">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Lobby
+        </button>
+        
+        <div class="glass px-8 py-3 rounded-2xl font-bold text-red-500 tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-wallet text-gray-400"></i>
+            <span id="lb-balance-display" class="text-xl">0</span>
+            <span class="text-xs text-gray-400">EGP</span>
+        </div>
+    </div>
+
+    <main class="flex flex-col items-center w-full max-w-5xl relative z-10">
+        <div class="lb-table w-full rounded-[40px] p-8 shadow-2xl relative flex flex-col items-center min-h-[750px]">
+            
+            <h1 class="table-logo text-center text-5xl mb-2 text-red-600">LIAR'S BAR</h1>
+            <p class="text-gray-400 text-xs tracking-[0.3em] uppercase mb-6 font-bold text-center">3 Players • Last Man Standing • Jokers are Wild</p>
+
+            <!-- Betting Controls -->
+            <div id="betting-controls" class="w-full max-w-lg flex flex-col items-center glass p-6 rounded-3xl mt-12">
+                <p class="text-gray-300 text-xs tracking-widest uppercase mb-4 font-bold">Place Your Wager</p>
+                <div class="flex justify-center gap-4 mb-6">
+                    <button class="bet-chip chip-50" onclick="LiarsGame.setBet(50)">50</button>
+                    <button class="bet-chip chip-100" onclick="LiarsGame.setBet(100)">100</button>
+                    <button class="bet-chip chip-500" onclick="LiarsGame.setBet(500)">500</button>
+                    <button class="bet-chip chip-1k" onclick="LiarsGame.setBet(1000)">1K</button>
+                </div>
+                <div class="flex items-center gap-6 w-full">
+                    <div class="text-center flex-1 bg-black/40 p-3 rounded-xl border border-white/5">
+                        <div class="text-[10px] text-red-500 tracking-widest uppercase">Current Bet</div>
+                        <div id="current-bet-display" class="text-3xl text-white font-bold font-serif">50</div>
+                    </div>
+                    <button id="deal-btn" class="deal-btn flex-2 py-4 px-10 rounded-xl font-black text-xl tracking-widest text-black shadow-lg" onclick="LiarsGame.startGame()">
+                        ENTER THE BAR
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Board -->
+            <div id="game-board" class="w-full flex-col items-center hidden flex-1 relative mt-4">
+                
+                <!-- Turn Indicator Overlay -->
+                <div id="turn-indicator" class="absolute top-0 right-0 glass px-6 py-2 rounded-xl text-xs font-bold text-yellow-500 tracking-widest uppercase animate-pulse z-50">
+                    Waiting...
+                </div>
+
+                <!-- Opponent Area (MOZA & MAGNO) -->
+                <div class="w-full flex justify-between px-16 items-start mb-4">
+                    <!-- Comp 1: MOZA -->
+                    <div class="flex flex-col items-center gap-2" id="player-1-box">
+                        <img src="./moza-removebg-preview.png" alt="MOZA" class="dealer-avatar !w-16 !h-16 border-[3px] border-red-800 shadow-xl">
+                        <span class="text-red-500 font-black text-xs uppercase tracking-widest"> Youssef MOZA</span>
+                        <div class="flex gap-1" id="ai1-lives">
+                            <i class="fa-solid fa-skull text-red-600"></i><i class="fa-solid fa-skull text-red-600"></i><i class="fa-solid fa-skull text-red-600"></i>
+                        </div>
+                        <div id="ai1-hand" class="flex gap-[-45px] h-[90px] scale-[0.7] origin-top mt-2"></div>
+                    </div>
+
+                    <!-- Comp 2: MAGNO -->
+                    <div class="flex flex-col items-center gap-2" id="player-2-box">
+                        <img src="./moza-removebg-preview.png" alt="MAGNO" class="dealer-avatar !w-16 !h-16 border-[3px] border-blue-800 shadow-xl">
+                        <span class="text-blue-500 font-black text-xs uppercase tracking-widest">MAGNO</span>
+                        <div class="flex gap-1" id="ai2-lives">
+                            <i class="fa-solid fa-skull text-blue-600"></i><i class="fa-solid fa-skull text-blue-600"></i><i class="fa-solid fa-skull text-blue-600"></i>
+                        </div>
+                        <div id="ai2-hand" class="flex gap-[-45px] h-[90px] scale-[0.7] origin-top mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Center Table / The Pile -->
+                <div class="w-full flex flex-col items-center my-auto min-h-[220px] relative">
+                    
+                    <!-- Table Requirement -->
+                    <div class="table-demand glass px-8 py-3 rounded-2xl border border-red-500/30 text-center mb-6 z-20">
+                        <p class="text-[10px] uppercase tracking-[0.4em] text-gray-400 mb-1">The Table Demands</p>
+                        <p class="text-3xl font-black text-white font-serif tracking-widest" id="table-demand-text">KINGS</p>
+                    </div>
+
+                    <!-- The Face Down Pile -->
+                    <div id="floor-pile" class="relative w-[120px] h-[160px] flex justify-center items-center">
+                        <div class="text-gray-500/50 text-sm font-bold tracking-widest uppercase text-center w-full absolute">Empty<br>Table</div>
+                    </div>
+
+                    <div id="pile-count" class="mt-4 text-xs font-bold text-gray-400 tracking-widest uppercase hidden bg-black/50 px-4 py-1 rounded-full">
+                        Pile: <span id="pile-number" class="text-red-500">0</span> Cards
+                    </div>
+                </div>
+
+                <!-- Player Hand & Controls -->
+                <div class="w-full flex flex-col items-center mt-auto pb-4" id="player-0-box">
+                    
+                    <div class="flex justify-between w-full px-8 items-end mb-4">
+                        <div id="player-hand" class="flex justify-center gap-2 h-[130px] flex-1"></div>
+                        
+                        <div class="flex flex-col items-center gap-2 ml-4">
+                            <img src="https://ui-avatars.com/api/?name=You&background=1f2937&color=fff&size=128" alt="You" class="dealer-avatar !w-20 !h-20 border-[3px] border-green-500 shadow-xl">
+                            <span class="text-green-400 font-black text-sm uppercase tracking-widest">YOU</span>
+                            <div class="flex gap-1" id="player-lives">
+                                <i class="fa-solid fa-skull text-green-500 text-lg"></i>
+                                <i class="fa-solid fa-skull text-green-500 text-lg"></i>
+                                <i class="fa-solid fa-skull text-green-500 text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div id="game-actions" class="flex gap-4 mt-6 w-full max-w-lg hidden">
+                        <button id="call-liar-btn" class="flex-1 py-4 rounded-xl bg-gradient-to-b from-red-700 to-red-900 border border-red-500/50 text-white font-black text-xl tracking-widest shadow-xl transition-all hover:scale-105" onclick="LiarsGame.callLiar()">
+                            CALL LIAR!
+                        </button>
+                        <button id="play-cards-btn" class="flex-1 py-4 rounded-xl bg-gradient-to-b from-gray-700 to-gray-900 border border-gray-500/50 text-white font-black text-xl tracking-widest shadow-xl transition-all disabled:opacity-30" onclick="LiarsGame.playSelected()">
+                            PLAY CARDS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Messages Overlay -->
+                <div id="action-message" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 text-5xl font-black tracking-widest drop-shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform scale-50 text-center w-full uppercase">
+                    LIAR!
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden flex-col items-center justify-center w-full h-full absolute inset-0 bg-black/95 backdrop-blur-md z-50 rounded-[40px]">
+                <div id="res-icon" class="text-8xl mb-6">💀</div>
+                <h2 id="result-title" class="text-6xl font-black text-red-600 mb-2 drop-shadow-lg font-serif">YOU DIED</h2>
+                <p id="result-subtitle" class="text-xl text-gray-400 mb-10">You were eliminated.</p>
+                
+                <button class="deal-btn py-4 px-12 rounded-xl font-black text-xl tracking-widest text-black shadow-lg" onclick="LiarsGame.resetToBetting()">
+                    PLAY AGAIN
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="liarsbar.js"></script>
+</body>
+</html>

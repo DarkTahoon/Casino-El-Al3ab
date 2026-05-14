@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Casino El Al3ab - Ultimate VIP</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Playfair+Display:wght@400;700;900&family=Cinzel:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body
+    class="bg-[#0b3d18] text-white min-h-screen relative transition-colors duration-1000 flex flex-col items-center"
+  >
+    <!-- Standardized Loading Screen (Controlled by .active class in CSS) -->
+    <div id="loading-screen" class="active">
+      <div class="loader-deck">
+        <div class="loader-card"></div>
+        <div class="loader-card"></div>
+        <div class="loader-card"></div>
+      </div>
+      <h2
+        class="text-yellow-500 font-bold text-2xl mt-12 tracking-[0.3em] animate-pulse"
+      >
+        SHUFFLING...
+      </h2>
+    </div>
+
+    <!-- 3D Floating Cards Background Layer -->
+    <div
+      id="cards-container"
+      class="fixed inset-0 overflow-hidden pointer-events-none z-0"
+    ></div>
+
+    <!-- Navigation Bar -->
+    <nav
+      class="glass fixed w-full top-0 z-50 px-6 py-4 flex justify-between items-center transition-all duration-700"
+    >
+      <div class="flex items-center gap-8">
+        <h1
+          id="btn-nav-home"
+          class="text-3xl font-black text-yellow-500 drop-shadow-md cursor-pointer hover:scale-105 transition-transform"
+          onclick="switchView('home')"
+        >
+          ♠️ Casino El Al3ab
+        </h1>
+        <div class="hidden md:flex gap-6 font-semibold">
+          <a
+            href="#"
+            id="nav-games"
+            class="nav-link text-yellow-400 border-b-2 border-yellow-400 pb-1 transition-colors"
+            onclick="switchView('home')"
+            >Games</a
+          >
+          <a
+            href="#"
+            id="nav-rules"
+            class="nav-link text-gray-300 hover:text-white transition-colors cursor-pointer pb-1"
+            onclick="
+              switchView('home');
+              setTimeout(() => {
+                document.getElementById('rules-section').scrollIntoView();
+              }, 500);
+            "
+            >Rules</a
+          >
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Hi-Lo Quick Access (Appears when balance is 0) -->
+        <div
+          id="nav-btn-hilo"
+          onclick="switchView('hilo')"
+          class="glass hidden items-center gap-2 rounded-full px-5 py-2 cursor-pointer border border-blue-500/50 hover:bg-blue-500/20 hover:shadow-[0_0_15px_rgba(59,130,246,0.4)] transition-all duration-300"
+          title="Grind XP to get back in the game!"
+        >
+          <span class="text-xl">📈</span>
+          <span class="font-bold text-blue-400 text-sm">Play Hi-Lo</span>
+        </div>
+
+        <!-- Trophy Road Progress -->
+        <div
+          id="btn-trophy-road"
+          onclick="switchView('trophy')"
+          class="glass hidden sm:flex items-center gap-3 rounded-full px-5 py-2 cursor-pointer hover:bg-white/10 transition-all duration-300"
+          title="Check your Trophy Road!"
+        >
+          <span class="font-bold text-yellow-400" id="navbar-level-text"
+            >Level 0</span
+          >
+          <div
+            class="w-24 bg-gray-700 rounded-full h-2.5 relative overflow-hidden"
+          >
+            <div
+              id="navbar-xp-bar"
+              class="bg-yellow-400 h-full rounded-full transition-all duration-500 absolute top-0 left-0"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+        <!-- ضيف ده في الـ Navbar بتاعك -->
+        <button
+          onclick="switchView('leaderboard')"
+          class="hover:text-yellow-500 transition-colors"
+        >
+          <i class="fa-solid fa-trophy mr-1"></i> Leaderboard
+        </button>
+
+        <!-- Auth Buttons (Login & Register) -->
+        <div id="auth-buttons" class="hidden md:flex items-center gap-3">
+          <a
+            href="login/login.html"
+            class="glass px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-white transition-all hover:bg-white/10 border border-white/5"
+          >
+            Login
+          </a>
+          <a
+            href="register/register.html"
+            class="bg-gradient-to-r from-yellow-600 to-yellow-400 text-black px-4 py-2 rounded-xl text-sm font-bold tracking-widest hover:scale-105 active:scale-95 transition-all shadow-[0_0_10px_rgba(201,168,76,0.3)]"
+          >
+            Register
+          </a>
+        </div>
+
+        <!-- Balance Display -->
+        <div
+          class="glass px-4 py-2 rounded-xl font-bold text-green-400 tracking-wider flex items-center gap-2 border border-white/5"
+        >
+          <i
+            class="fa-solid fa-wallet text-gray-400 hidden sm:inline-block"
+          ></i>
+          <span id="global-balance-display" class="text-sm">0 EGP</span>
+        </div>
+
+        <!-- Profile Icon Button -->
+        <a
+          href="profile/profile.html"
+          id="profile-btn"
+          class="w-11 h-11 rounded-full glass flex items-center justify-center text-xl text-gray-200 hover:text-yellow-400 hover:bg-white/10 transition-all border border-white/5 shadow-lg group ml-1"
+        >
+          <i
+            class="fa-solid fa-user group-hover:scale-110 transition-transform"
+          ></i>
+        </a>
+      </div>
+    </nav>
+
+    <main class="flex-grow relative pt-32 pb-8 w-full">
+      <!-- HOME VIEW -->
+      <div
+        id="home-view"
+        class="view-section active container mx-auto px-4 z-10"
+      >
+        <div class="text-center mb-16">
+          <h2
+            class="text-5xl font-black mb-4 drop-shadow-lg transition-colors duration-1000"
+          >
+            Choose Your Game & Win
+          </h2>
+          <p class="text-xl text-gray-300 transition-colors">
+            Play against the computer, increase your balance, and unlock premium
+            levels!
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center max-w-6xl mx-auto"
+        >
+          <!-- Roulette -->
+          <div
+            onclick="loadGame('roulette/roulette.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl group-hover:scale-110 transition-transform duration-300"
+            >
+              🎡
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">
+              VIP Roulette
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Place your bets and spin the golden wheel of fortune.
+            </p>
+          </div>
+
+          <!-- Solitaire -->
+          <div
+            onclick="loadGame('solitaire/solitaire.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl text-red-500 group-hover:scale-110 transition-transform duration-300"
+            >
+              ♦️
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">
+              Vegas Solitaire
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Bet on your skill. Race against time to win big.
+            </p>
+          </div>
+
+          <!-- Jackpot -->
+          <div
+            onclick="loadGame('jackpot/jackpot.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl text-yellow-400 group-hover:scale-110 transition-transform duration-300"
+            >
+              🎰
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">
+              Lucky Jackpot
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Match symbols to win massive multipliers!
+            </p>
+          </div>
+
+          <div
+            onclick="loadGame('liarsbar/liarsbar.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl group-hover:scale-110 transition-transform duration-300"
+            >
+              🦊
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">
+              Liar's Bar
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Bluff, survive, and outsmart the Fox.
+            </p>
+          </div>
+
+          <div
+            onclick="loadGame('basra/basra.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl group-hover:scale-110 transition-transform duration-300"
+            >
+              ♠️
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">
+              Koumi (Basra)
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Sweep the floor and score Basra bonuses!
+            </p>
+          </div>
+
+          <div
+            onclick="loadGame('blackjack/blackjack.html')"
+            class="glass glass-hover p-6 rounded-3xl transition-all duration-500 cursor-pointer text-center group"
+          >
+            <div
+              class="h-48 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-7xl group-hover:scale-110 transition-transform duration-300"
+            >
+              ♣️
+            </div>
+            <h3 class="text-3xl font-bold mb-3 transition-colors">Blackjack</h3>
+            <p class="text-sm text-gray-300 leading-relaxed transition-colors">
+              Beat the dealer to 21 without busting.
+            </p>
+          </div>
+        </div>
+
+        <!-- Updated Rules Section -->
+        <div id="rules-section" class="mt-32 pt-16 border-t border-white/10">
+          <div class="text-center mb-16">
+            <h2
+              class="text-4xl font-black mb-4 drop-shadow-lg transition-colors duration-1000"
+            >
+              📖 How to Play
+            </h2>
+            <p class="text-xl text-gray-300 transition-colors">
+              Master the rules before you place your bets!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Blackjack Rules -->
+            <div class="glass p-8 rounded-3xl transition-all duration-500">
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl">🃏</span> Blackjack Rules
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>
+                  Get as close to
+                  <span class="text-yellow-500 font-bold">21</span> as possible
+                  without going over.
+                </li>
+                <li>
+                  Aces count as 1 or 11; face cards (K, Q, J) count as 10.
+                </li>
+                <li>Stand at 17+ or try your luck with another hit!</li>
+              </ul>
+            </div>
+
+            <!-- Roulette Rules -->
+            <div class="glass p-8 rounded-3xl transition-all duration-500">
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl">🎡</span> Roulette Rules
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>Predict where the ball will land on the wheel.</li>
+                <li>
+                  Bet on specific numbers for high payouts, or red/black for
+                  safe 2x wins.
+                </li>
+                <li>Even/Odd bets are also available for a double payout.</li>
+              </ul>
+            </div>
+
+            <!-- Egyptian Basra Rules -->
+            <div class="glass p-8 rounded-3xl transition-all duration-500">
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl">🇪🇬</span> Basra Rules
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>Match the table card's value to take the pile.</li>
+                <li>The Jack (J) clears the entire table.</li>
+                <li>
+                  7 of Diamonds (El Komi) eats any cards totaling 10 or less.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Liar's Bar Rules -->
+            <div class="glass p-8 rounded-3xl transition-all duration-500">
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl">🍺</span> Liar's Bar Rules
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>
+                  Play cards face down and declare their type—don't get caught
+                  lying!
+                </li>
+                <li>Call "Liar" if you think your opponent is bluffing.</li>
+                <li>
+                  Lose a round if your lie is revealed or your call is wrong.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Solitaire VIP Rules -->
+            <div
+              class="glass p-8 rounded-3xl transition-all duration-500 border-2 border-yellow-500/20"
+            >
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl text-red-500">♦️</span> Solitaire (Tahoun
+                Edition)
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>
+                  <span class="text-yellow-500 font-bold">Special Rule:</span>
+                  Any card can be placed in an empty slot (Not just the King!).
+                </li>
+                <li>
+                  Move all cards to foundations by suit, from Ace to King.
+                </li>
+                <li>Build columns down by alternating red and black colors.</li>
+              </ul>
+            </div>
+
+            <!-- Lucky Jackpot Rules -->
+            <div class="glass p-8 rounded-3xl transition-all duration-500">
+              <h3
+                class="text-2xl font-bold mb-4 flex items-center gap-3 transition-colors"
+              >
+                <span class="text-3xl">🎰</span> Jackpot Rules
+              </h3>
+              <ul
+                class="list-disc list-inside text-gray-300 space-y-3 transition-colors leading-relaxed"
+              >
+                <li>Spin the reels to match 3 symbols on the payline.</li>
+                <li>
+                  Hit three 🎰 symbols to trigger the
+                  <span class="text-yellow-500 font-bold">100x Jackpot</span>.
+                </li>
+                <li>Diamonds (50x) and Stars (25x) offer massive payouts.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HI-LO VIEW (Survival Mode) -->
+      <div id="hilo-view" class="view-section container mx-auto px-4 z-10">
+        <div class="text-center mb-12">
+          <h2 class="text-5xl font-black mb-4 text-blue-400 drop-shadow-lg">
+            Higher or Lower
+          </h2>
+          <p class="text-lg text-blue-200 mt-2">
+            Survival Mode: Earn XP & Cash to get back in the main games!
+          </p>
+          <div class="glass inline-block px-8 py-3 rounded-full mt-4">
+            <p class="text-xl font-bold text-gray-200">
+              Current Streak:
+              <span id="hilo-streak" class="text-yellow-400 text-2xl">0</span>
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-col items-center justify-center gap-8 w-full max-w-2xl mx-auto glass p-12 rounded-3xl"
+        >
+          <div
+            id="hilo-current-card"
+            class="w-56 h-80 bg-white rounded-2xl flex items-center justify-center text-8xl transition-all duration-300 shadow-[0_0_40px_rgba(255,255,255,0.2)]"
+          >
+            <span class="text-8xl text-gray-800">❓</span>
+          </div>
+
+          <div
+            id="hilo-message"
+            class="text-2xl font-bold h-8 transition-colors"
+          ></div>
+
+          <div class="flex gap-6 mt-4 w-full justify-center">
+            <button
+              id="btn-higher"
+              class="glass glass-hover px-10 py-5 rounded-xl font-bold text-green-400 text-2xl hidden items-center gap-3 w-48 justify-center"
+            >
+              <i class="fa-solid fa-arrow-up"></i> Higher
+            </button>
+            <button
+              id="btn-lower"
+              class="glass glass-hover px-10 py-5 rounded-xl font-bold text-red-400 text-2xl hidden items-center gap-3 w-48 justify-center"
+            >
+              <i class="fa-solid fa-arrow-down"></i> Lower
+            </button>
+          </div>
+
+          <button
+            id="btn-start-hilo"
+            class="glass glass-hover px-12 py-4 rounded-full font-bold text-yellow-400 text-xl mt-4"
+          >
+            Start Game
+          </button>
+        </div>
+      </div>
+
+      <!-- TROPHY ROAD VIEW -->
+      <div id="trophy-view" class="view-section container mx-auto px-4 z-10">
+        <div class="text-center mb-16">
+          <h2
+            class="text-5xl font-black mb-4 text-yellow-500 drop-shadow-lg transition-colors duration-1000"
+          >
+            🏆 Trophy Road
+          </h2>
+          <p class="text-xl text-gray-300 transition-colors">
+            Gain XP, unlock 100 massive levels, and claim your VIP Gold Theme!
+          </p>
+        </div>
+
+        <div
+          class="w-full mx-auto glass rounded-3xl p-8 transition-all duration-1000"
+        >
+          <!-- كبرنا الـ pt-24 والـ pb-20 عشان الجوايز، وخلينا العرض 16000px عشان المسافات تكون متوسطة -->
+          <div
+            id="trophy-scroll-container"
+            class="overflow-x-auto pb-20 pt-24 hide-scrollbar cursor-grab active:cursor-grabbing w-full"
+          >
+            <div class="relative min-w-[16000px] h-3 px-12">
+              <div
+                class="absolute inset-x-8 top-0 h-full bg-gray-700 rounded-full z-0"
+              ></div>
+              <div
+                id="xp-progress"
+                class="absolute top-0 left-8 h-full bg-gradient-to-r from-yellow-600 to-yellow-300 rounded-full z-0 transition-all duration-1000"
+                style="width: 0%"
+              ></div>
+
+              <!-- الكونتينر اللي الجافاسكريبت هيرمي جواه الـ 100 ليفل -->
+              <div
+                class="absolute top-1/2 left-8 right-8 flex justify-between items-center z-10 -translate-y-1/2 trophy-wrapper"
+              >
+                <!-- الـ JS هيبني النقاط هنا -->
+              </div>
+
+              <div
+                id="magic-rug"
+                class="rug-hover absolute top-1/2 z-20 text-6xl drop-shadow-xl -ml-6"
+                style="left: 0%"
+              >
+                🧞‍♂️
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        id="leaderboard-view"
+        class="view-section container mx-auto px-4 z-10"
+      >
+        <div class="text-center mb-12">
+          <h2 class="text-5xl font-black mb-4 text-yellow-500 drop-shadow-lg">
+            🏆 Hall of Fame
+          </h2>
+          <p class="text-xl text-gray-300">
+            Are you among the legends of Casino El Al3ab?
+          </p>
+        </div>
+
+        <div
+          class="max-w-3xl mx-auto glass rounded-[40px] overflow-hidden border border-white/5 shadow-2xl"
+        >
+          <table class="w-full text-left border-collapse">
+            <thead
+              class="bg-white/5 text-yellow-500 uppercase text-xs tracking-[0.2em]"
+            >
+              <tr>
+                <th class="p-6">Rank</th>
+                <th class="p-6">Player</th>
+                <th class="p-6">Experience</th>
+                <th class="p-6 text-right">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- الـ JS هيرسم الصفوف هنا -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <footer
+      class="relative z-10 w-full p-8 border-t border-white/10 mt-12 flex justify-center backdrop-blur-md bg-black/20"
+    >
+      <button
+        id="theme-toggle-btn"
+        class="glass glass-hover px-8 py-3 rounded-full font-bold text-yellow-400 flex items-center gap-3 transition-all"
+      >
+        <i class="fa-solid fa-palette"></i> Toggle VIP Gold Theme
+      </button>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

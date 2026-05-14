@@ -1,0 +1,180 @@
+/* =======================================================
+   UTILITIES & BASE
+   ======================================================= */
+html { scroll-behavior: smooth; }
+body { 
+    font-family: 'Poppins', sans-serif; 
+    overflow-x: hidden; 
+    overflow-y: auto !important; /* Force allow scrolling */
+    margin: 0;
+    padding: 0;
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.initially-hidden { display: none; }
+
+/* =======================================================
+   FIXED LOADER LOGIC (Prevents Infinite Loop/Glitch)
+   ======================================================= */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.98);
+    backdrop-filter: blur(15px);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Controlled by JS .addClass('active') / .removeClass('active') */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-in-out;
+}
+
+#loading-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.loader-deck { position: relative; width: 80px; height: 120px; }
+.loader-card {
+    position: absolute; width: 100%; height: 100%;
+    background-color: #b91c1c; border: 4px solid white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.2) 1px, transparent 1px);
+    background-size: 12px 12px;
+}
+
+/* Loader Animation */
+.loader-card:nth-child(1) { animation: shuffle 1.2s infinite; z-index: 3; }
+.loader-card:nth-child(2) { animation: shuffle 1.2s infinite 0.4s; z-index: 2; }
+.loader-card:nth-child(3) { animation: shuffle 1.2s infinite 0.8s; z-index: 1; }
+
+@keyframes shuffle {
+    0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); z-index: 3; }
+    25% { transform: translateX(90px) translateY(-10px) rotate(15deg); z-index: 3; }
+    26% { z-index: 1; }
+    50% { transform: translateX(0) translateY(0) rotate(0deg); z-index: 1; }
+    75% { transform: translateX(-90px) translateY(10px) rotate(-15deg); z-index: 2; }
+    76% { z-index: 3; }
+}
+
+/* =======================================================
+   VIEW MANAGEMENT
+   ======================================================= */
+.view-section { display: none; min-height: 100vh; }
+.view-section.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { 
+    from { opacity: 0; transform: translateY(10px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+/* =======================================================
+   HUB STYLES (Glassmorphism & Progress)
+   ======================================================= */
+.glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+.glass-hover:hover {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.4);
+    transform: translateY(-8px);
+}
+
+body.theme-gold .glass { background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.25); }
+body.theme-gold .glass-hover:hover { background: rgba(250, 204, 21, 0.18); box-shadow: 0 10px 40px 0 rgba(250, 204, 21, 0.3); }
+body.theme-gold .text-gray-300 { color: #fef08a !important; }
+body.theme-gold h2, body.theme-gold h3 { color: #fbbf24 !important; }
+
+@keyframes hover-rug { 0%, 100% { transform: translate(-50%, -85%) rotate(0deg); } 50% { transform: translate(-50%, -100%) rotate(-3deg); } }
+.rug-hover { animation: hover-rug 2.5s ease-in-out infinite; transition: left 1s cubic-bezier(0.4, 0, 0.2, 1); }
+.progress-line { transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+.checkpoint-active { box-shadow: 0 0 20px 5px rgba(250, 204, 21, 0.4); transform: scale(1.15); }
+
+/* =======================================================
+   FLOATING CARDS (3D Tumble)
+   ======================================================= */
+#cards-container { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+.bg-card {
+    position: relative; 
+    width: 80px; height: 112px; 
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 8px; 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4); 
+    opacity: 0.25;
+    display: flex; align-items: center; justify-content: center; 
+    transform-style: preserve-3d;
+}
+
+body.theme-gold .bg-card { 
+    background-color: rgba(15, 15, 15, 0.95); 
+    border: 1px solid rgba(250, 204, 21, 0.4); 
+    box-shadow: 0 8px 24px rgba(250, 204, 21, 0.2); 
+}
+
+.card-corner {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    font-size: 0.9rem; line-height: 1; font-weight: 800;
+}
+.card-corner.top-left { top: 6px; left: 8px; }
+.card-corner.bottom-right { bottom: 6px; right: 8px; transform: rotate(180deg); }
+.card-center { font-size: 3rem; }
+
+.card-suit-red { color: #dc2626; transition: color 1s; } 
+.card-suit-black { color: #171717; transition: color 1s; }
+body.theme-gold .card-suit-red { color: #fbbf24; } 
+body.theme-gold .card-suit-black { color: #f59e0b; }
+
+.float-wrapper { 
+    position: absolute; left: -200px; 
+    animation: floatAcross linear infinite; 
+    perspective: 1000px;
+}
+
+@keyframes floatAcross { 
+    0% { left: -200px; } 
+    100% { left: 115vw; } 
+}
+
+.tumble-1 { animation: tumble1 10s linear infinite; }
+.tumble-2 { animation: tumble2 12s linear infinite; }
+.tumble-3 { animation: tumble3 15s linear infinite; }
+
+@keyframes tumble1 {
+    0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    100% { transform: rotateX(360deg) rotateY(180deg) rotateZ(360deg); }
+}
+@keyframes tumble2 {
+    0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    100% { transform: rotateX(-360deg) rotateY(360deg) rotateZ(-180deg); }
+}
+@keyframes tumble3 {
+    0% { transform: rotateX(180deg) rotateY(0deg) rotateZ(0deg); }
+    100% { transform: rotateX(540deg) rotateY(-360deg) rotateZ(180deg); }
+}
+
+.float-dur-1 { animation-duration: 18s; } .float-dur-2 { animation-duration: 22s; } .float-dur-3 { animation-duration: 26s; } .float-dur-4 { animation-duration: 30s; }
+.float-del-1 { animation-delay: 0s; } .float-del-2 { animation-delay: -5s; } .float-del-3 { animation-delay: -10s; } .float-del-4 { animation-delay: -15s; }
+.float-top-10 { top: 10%; } .float-top-30 { top: 30%; } .float-top-50 { top: 50%; } .float-top-70 { top: 70%; } .float-top-85 { top: 85%; }
+.float-scale-1 { transform: scale(0.6); } .float-scale-2 { transform: scale(0.9); } .float-scale-3 { transform: scale(1.2); }
+
+/* Left Alignment Helpers */
+.left-0 { left: 0%; } .left-5 { left: 5%; } .left-10 { left: 10%; } .left-15 { left: 15%; } .left-20 { left: 20%; } .left-25 { left: 25%; } .left-30 { left: 30%; } .left-35 { left: 35%; } .left-40 { left: 40%; } .left-45 { left: 45%; } .left-50 { left: 50%; } .left-55 { left: 55%; } .left-60 { left: 60%; } .left-65 { left: 65%; } .left-70 { left: 70%; } .left-75 { left: 75%; } .left-80 { left: 80%; } .left-85 { left: 85%; } .left-90 { left: 90%; } .left-95 { left: 95%; } .left-100 { left: 100%; }
+
+#cards-container {
+    position: fixed; /* يفضل ثابت في الخلفية */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh; /* يغطي طول الشاشة بالكامل */
+    z-index: -1; /* يفضل ورا كل حاجة */
+    overflow: hidden;
+    pointer-events: none; /* عشان ما يغطيش على الزراير واللعب */
+}

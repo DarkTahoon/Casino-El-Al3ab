@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegas Solitaire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="solitaire.css">
+</head>
+<body class="bg-[#154f30] text-white min-h-screen relative flex flex-col pt-8">
+
+    <div id="solitaire-view" class="w-full flex-grow">
+        <div class="w-full max-w-5xl mx-auto flex justify-between px-4 mb-4 relative z-10">
+            <button onclick="window.location.href='../index.html'" class="glass px-6 py-3 rounded-lg text-gray-300 hover:text-white font-bold tracking-widest uppercase transition-all hover:bg-white/10"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Lobby</button>
+            <div class="glass px-6 py-3 rounded-lg font-bold text-green-400 tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-gray-300"></i> <span id="s-balance-display">0</span> EGP
+            </div>
+        </div>
+        
+        <div id="s-screen-select" class="flex flex-col items-center w-full active">
+            <div class="s-logo text-center">Vegas <span>Solitaire</span></div>
+            <div class="s-tagline text-center">♠ bet on yourself ♦</div>
+
+            <div class="diff-grid mx-auto mt-8">
+                <div class="diff-card" data-diff="easy" onclick="S_Game.selectDiff('easy')">
+                    <div class="text-3xl mb-2">🍀</div>
+                    <div class="font-serif text-xl text-[#c9a84c] mb-1">Beginner</div>
+                    <div class="text-xs text-gray-400 mb-2">⏱ 20 min</div>
+                    <div class="text-sm text-gray-300 mb-1">Bet: 250 - 1K EGP</div>
+                    <div class="text-xs text-green-400">+50% bonus</div>
+                </div>
+                <div class="diff-card" data-diff="medium" onclick="S_Game.selectDiff('medium')">
+                    <div class="text-3xl mb-2">♠</div>
+                    <div class="font-serif text-xl text-[#c9a84c] mb-1">Standard</div>
+                    <div class="text-xs text-gray-400 mb-2">⏱ 12 min</div>
+                    <div class="text-sm text-gray-300 mb-1">Bet: 500 - 2.5K EGP</div>
+                    <div class="text-xs text-green-400">+100% bonus</div>
+                </div>
+                <div class="diff-card" data-diff="hard" onclick="S_Game.selectDiff('hard')">
+                    <div class="text-3xl mb-2">💀</div>
+                    <div class="font-serif text-xl text-[#c9a84c] mb-1">Expert</div>
+                    <div class="text-xs text-gray-400 mb-2">⏱ 7 min</div>
+                    <div class="text-sm text-gray-300 mb-1">Bet: 1K - 5K EGP</div>
+                    <div class="text-xs text-green-400">+200% bonus</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <div class="text-xs text-gray-400 tracking-widest uppercase mb-3">Choose your bet</div>
+                <div class="flex justify-center gap-3 mb-4" id="s-chip-row"></div>
+                <div class="text-3xl font-serif text-[#c9a84c] mb-6"><span id="s-bet-val">0</span> EGP</div>
+                <button class="btn-start" id="s-btn-start" onclick="S_Game.startGame()" disabled>Place Bet & Deal</button>
+            </div>
+        </div>
+
+        <div id="s-screen-game" class="initially-hidden flex-col items-center w-full px-4">
+            <div class="flex items-center justify-between w-full max-w-4xl mb-4 p-4 bg-black/30 rounded-xl border border-white/10 backdrop-blur-md">
+                <div class="flex gap-6">
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">Bet<br><span class="text-lg text-[#c9a84c] font-bold" id="s-g-bet">0 EGP</span></div>
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">Moves<br><span class="text-lg text-[#c9a84c] font-bold" id="s-g-moves">0</span></div>
+                </div>
+                <div class="flex-1 max-w-[200px] text-center mx-4">
+                    <div class="text-sm text-gray-300 mb-1 font-mono tracking-wider" id="s-g-time">20:00</div>
+                    <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-[#c9a84c] rounded-full transition-all duration-1000 w-full" id="s-timer-bar"></div></div>
+                </div>
+                <div class="flex gap-3">
+                    <button class="px-4 py-2 bg-black/40 border border-white/20 rounded-lg text-sm hover:bg-black/60 transition-colors" onclick="S_Game.undoMove()"><i class="fa-solid fa-rotate-left mr-1"></i> Undo</button>
+                    <button class="px-4 py-2 bg-red-900/40 border border-red-500/30 rounded-lg text-sm hover:bg-red-900/60 text-red-200 transition-colors" onclick="S_Game.giveUp()"><i class="fa-solid fa-xmark mr-1"></i> Quit</button>
+                </div>
+            </div>
+
+            <div class="w-full max-w-4xl flex flex-col gap-6">
+                <div class="flex justify-between w-full">
+                    <div class="flex gap-4">
+                        <div class="slot" id="s-stock" onclick="S_Game.clickStock()"><div class="slot-label">🃏</div></div>
+                        <div class="slot" id="s-waste"></div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="slot" id="s-f0" data-suit="♠"><div class="slot-label text-2xl">♠</div></div>
+                        <div class="slot" id="s-f1" data-suit="♥"><div class="slot-label text-2xl text-red-500">♥</div></div>
+                        <div class="slot" id="s-f2" data-suit="♦"><div class="slot-label text-2xl text-red-500">♦</div></div>
+                        <div class="slot" id="s-f3" data-suit="♣"><div class="slot-label text-2xl">♣</div></div>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-2 justify-between w-full" id="s-columns-row"></div>
+            </div>
+        </div>
+
+        <div id="s-screen-result" class="initially-hidden flex-col items-center w-full mt-10">
+            <div class="bg-black/50 border border-[#c9a84c]/40 rounded-3xl p-12 text-center max-w-md w-full animate-[fadeInUp_0.5s_ease] backdrop-blur-xl">
+                <div class="text-7xl mb-4 drop-shadow-lg" id="s-r-icon">🏆</div>
+                <div class="font-serif text-4xl text-[#c9a84c] mb-2 font-bold" id="s-r-title">You Win!</div>
+                <div class="text-sm text-gray-400 mb-8" id="s-r-msg">Completed in time!</div>
+                <div class="flex justify-center gap-12 mb-10">
+                    <div><div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Bet</div><div class="font-serif text-2xl text-[#c9a84c]" id="s-r-bet">500</div></div>
+                    <div><div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Change</div><div class="font-serif text-2xl text-green-400" id="s-r-change">+1000</div></div>
+                </div>
+                <div class="flex flex-col gap-4 justify-center w-full">
+                    <button class="bg-gradient-to-r from-[#c9a84c] to-[#e8c96a] text-black px-6 py-4 rounded-xl font-bold text-lg hover:brightness-110 shadow-lg w-full transition-all" onclick="S_Game.startGame()">Deal Again</button>
+                    <button class="border border-white/20 px-6 py-4 rounded-xl hover:bg-white/10 w-full transition-colors text-gray-300" onclick="S_Game.showMenu()">Change Mode</button>
+                </div>
+            </div>
+        </div>
+        <div class="drag-ghost" id="s-drag-ghost"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="solitaire.js"></script>
+</body>
+</html>

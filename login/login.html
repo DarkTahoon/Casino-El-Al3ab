@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Casino El Al3ab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Cinzel:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body
+    class="bg-[#050505] text-white min-h-screen flex flex-col items-center justify-center font-poppins relative overflow-hidden"
+  >
+    <div
+      class="fixed top-[-10%] right-[-10%] w-96 h-96 bg-yellow-600/20 rounded-full blur-[120px] pointer-events-none"
+    ></div>
+    <div
+      class="fixed bottom-[-10%] left-[-10%] w-96 h-96 bg-green-900/20 rounded-full blur-[120px] pointer-events-none"
+    ></div>
+
+    <div
+      class="glass p-10 rounded-[40px] shadow-2xl w-full max-w-md relative z-10 border border-white/5"
+    >
+      <div class="text-center mb-10">
+        <h1
+          class="font-cinzel text-5xl text-yellow-500 font-black tracking-widest mb-2 drop-shadow-lg"
+        >
+          LOGIN
+        </h1>
+        <p class="text-gray-400 text-xs tracking-[0.3em] uppercase">
+          Welcome Back
+        </p>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-6">
+        <div class="relative">
+          <i
+            class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+          ></i>
+          <input
+            type="text"
+            id="login-username"
+            placeholder="Username"
+            required
+            class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-yellow-500 focus:bg-black/60 transition-all font-semibold"
+          />
+        </div>
+
+        <div class="relative">
+          <i
+            class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+          ></i>
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Password"
+            required
+            class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-yellow-500 focus:bg-black/60 transition-all font-semibold"
+          />
+        </div>
+
+        <div
+          id="login-error"
+          class="text-red-500 text-sm text-center font-bold hidden"
+        ></div>
+
+        <button
+          type="submit"
+          class="mt-2 w-full bg-gradient-to-r from-yellow-600 to-yellow-400 text-black font-black text-lg tracking-widest py-4 rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(201,168,76,0.3)]"
+        >
+          ENTER CASINO
+        </button>
+      </form>
+
+      <p class="mt-8 text-sm text-center text-gray-400 font-semibold">
+        New player?
+        <a
+          href="../register/register.html"
+          class="text-yellow-500 hover:text-yellow-400 hover:underline transition-all"
+          >Create an account</a
+        >
+      </p>
+
+      <div class="mt-6 flex justify-center">
+        <button
+          onclick="window.location.href = '../index.html'"
+          class="text-gray-500 hover:text-white text-xs uppercase tracking-widest transition-colors"
+        >
+          <i class="fa-solid fa-arrow-left mr-1"></i> Guest Mode
+        </button>
+      </div>
+    </div>
+  </body>
+  <script>
+    document
+      .getElementById("login-form")
+      .addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const username = document.getElementById("login-username").value;
+        const password = document.getElementById("login-password").value;
+        const errorDiv = document.getElementById("login-error");
+        const submitBtn = this.querySelector('button[type="submit"]');
+
+        submitBtn.textContent = "VERIFYING...";
+        submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append("username", username);
+        formData.append("password", password);
+
+        try {
+          const response = await fetch("login.php", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            // حفظ البيانات مؤقتاً في localStorage للسرعة (اختياري)
+            localStorage.setItem("casino_user", JSON.stringify(result.user));
+
+            errorDiv.classList.remove("hidden", "text-red-500");
+            errorDiv.classList.add("text-green-500");
+            errorDiv.textContent = result.message;
+
+            // التحويل للصفحة الرئيسية بعد ثانية
+            setTimeout(() => {
+              window.location.href = "../index.html";
+            }, 1000);
+          } else {
+            errorDiv.classList.remove("hidden");
+            errorDiv.textContent = result.message;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "ENTER CASINO";
+          }
+        } catch (err) {
+          errorDiv.classList.remove("hidden");
+          errorDiv.textContent =
+            "Connection error. Make sure XAMPP is running.";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "ENTER CASINO";
+        }
+      });
+  </script>
+</html>

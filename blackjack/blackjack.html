@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack | Casino El Al3ab</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Playfair+Display:wght@400;700;900&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../style.css"> 
+    <link rel="stylesheet" href="blackjack.css">
+</head>
+<body class="bg-[#0a0000] text-white min-h-screen relative flex flex-col items-center py-12 px-4">
+
+
+    <!-- 3D Background Cards -->
+    <div id="cards-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header -->
+    <div class="w-full max-w-5xl flex justify-between items-center mb-6 relative z-50">
+        <button onclick="BJ_Game.backToLobby()" class="glass px-6 py-3 rounded-2xl text-gray-300 hover:text-white font-bold transition-all hover:bg-white/10">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Lobby
+        </button>
+        
+        <div class="glass px-8 py-3 rounded-2xl font-bold text-green-400 tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-wallet text-gray-400"></i>
+            <span id="bj-balance-display" class="text-xl">0</span>
+            <span class="text-xs text-gray-400">EGP</span>
+        </div>
+    </div>
+    <!-- Blackjack Table -->
+    <main class="flex flex-col items-center w-full max-w-5xl relative z-10">
+        <div class="bj-table w-full rounded-[40px] p-8 shadow-2xl relative flex flex-col items-center min-h-[650px]">
+            
+            <h1 class="table-logo text-center text-4xl mb-2">BLACKJACK</h1>
+            <p class="text-yellow-600/60 text-xs tracking-[0.3em] uppercase mb-8 font-bold text-center">Blackjack pays 3:2 • Dealer stands on 17 • Double, Split & Surrender Available</p>
+
+            <!-- Dealer Area with Profile Picture -->
+            <div class="w-full flex flex-col items-center mb-12">
+                <div class="flex flex-col items-center mb-2 relative">
+                    <img src="./ahmedwithoutbackELDOC.png" alt="Dealer" class="dealer-avatar mb-3">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-yellow-500 font-bold tracking-widest uppercase">Dealer</h2>
+                        <span id="dealer-score" class="score-badge hidden">0</span>
+                    </div>
+                </div>
+                <div id="dealer-cards" class="card-area flex justify-center h-[120px]"></div>
+            </div>
+
+            <!-- Center Message Area -->
+            <div id="game-message" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 text-5xl font-black tracking-widest drop-shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform scale-50 text-center w-full"></div>
+
+            <!-- Player Area (Supports Multiple Hands for Splitting) -->
+            <div class="w-full flex flex-col items-center mb-8 mt-auto">
+                <div id="player-hands-container" class="flex justify-center gap-12 w-full min-h-[160px] mb-2">
+                    <!-- Hands injected here -->
+                </div>
+            </div>
+
+            <!-- Controls: Betting Phase -->
+            <div id="betting-controls" class="w-full max-w-lg flex flex-col items-center glass p-6 rounded-3xl mt-4">
+                <p class="text-gray-400 text-xs tracking-widest uppercase mb-4 font-bold">Place Your Bet</p>
+                <div class="flex justify-center gap-4 mb-6">
+                    <button class="bet-chip chip-50" onclick="BJ_Game.setBet(50)">50</button>
+                    <button class="bet-chip chip-100" onclick="BJ_Game.setBet(100)">100</button>
+                    <button class="bet-chip chip-500" onclick="BJ_Game.setBet(500)">500</button>
+                    <button class="bet-chip chip-1k" onclick="BJ_Game.setBet(1000)">1K</button>
+                </div>
+                <div class="flex items-center gap-6 w-full">
+                    <div class="text-center flex-1">
+                        <div class="text-[10px] text-yellow-600 tracking-widest uppercase">Current Bet</div>
+                        <div id="current-bet-display" class="text-2xl text-yellow-400 font-bold font-serif">50</div>
+                    </div>
+                    <button id="deal-btn" class="deal-btn flex-2 py-4 px-10 rounded-2xl font-black text-xl tracking-widest text-black shadow-lg" onclick="BJ_Game.deal()">
+                        DEAL
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls: Action Phase -->
+            <div id="action-controls" class="w-full max-w-lg flex flex-col gap-3 mt-4 hidden">
+                <div class="flex gap-3 w-full">
+                    <button id="hit-btn" class="flex-1 py-4 rounded-xl bg-gradient-to-b from-green-500 to-green-800 text-white font-black text-xl shadow-xl active:translate-y-1 transition-all" onclick="BJ_Game.hit()">
+                        HIT
+                    </button>
+                    <button id="stand-btn" class="flex-1 py-4 rounded-xl bg-gradient-to-b from-red-500 to-red-800 text-white font-black text-xl shadow-xl active:translate-y-1 transition-all" onclick="BJ_Game.stand()">
+                        STAND
+                    </button>
+                </div>
+                <div class="flex gap-3 w-full">
+                    <button id="double-btn" class="flex-1 py-3 rounded-xl bg-gradient-to-b from-blue-500 to-blue-800 text-white font-bold text-sm shadow-xl disabled:opacity-30 transition-all" onclick="BJ_Game.doubleDown()">
+                        DOUBLE (x2)
+                    </button>
+                    <button id="split-btn" class="flex-1 py-3 rounded-xl bg-gradient-to-b from-purple-500 to-purple-800 text-white font-bold text-sm shadow-xl disabled:opacity-30 transition-all" onclick="BJ_Game.split()">
+                        SPLIT
+                    </button>
+                    <button id="surrender-btn" class="flex-1 py-3 rounded-xl bg-gradient-to-b from-gray-500 to-gray-800 text-white font-bold text-sm shadow-xl disabled:opacity-30 transition-all" onclick="BJ_Game.surrender()">
+                        SURRENDER
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="blackjack.js"></script>
+</body>
+</html>

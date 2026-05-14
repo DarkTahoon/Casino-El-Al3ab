@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koumi (Basra) | Casino El Al3ab</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Playfair+Display:wght@400;700;900&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../style.css"> 
+    <link rel="stylesheet" href="basra.css">
+</head>
+<body class="bg-[#0a0000] text-white min-h-screen relative flex flex-col items-center py-12 px-4">
+
+
+    <div id="cards-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header -->
+    <div class="w-full max-w-5xl flex justify-between items-center mb-6 relative z-50">
+        <button onclick="BasraGame.backToLobby()" class="glass px-6 py-3 rounded-2xl text-gray-300 hover:text-white font-bold transition-all hover:bg-white/10">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Lobby
+        </button>
+        
+        <div class="glass px-8 py-3 rounded-2xl font-bold text-green-400 tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-wallet text-gray-400"></i>
+            <span id="bs-balance-display" class="text-xl">0</span>
+            <span class="text-xs text-gray-400">EGP</span>
+        </div>
+    </div>
+
+    <main class="flex flex-col items-center w-full max-w-5xl relative z-10">
+        <div class="bs-table w-full rounded-[40px] p-8 shadow-2xl relative flex flex-col items-center min-h-[750px]">
+            
+            <h1 class="table-logo text-center text-4xl mb-2">KOUMI (BASRA)</h1>
+            <p class="text-yellow-600/60 text-xs tracking-[0.3em] uppercase mb-6 font-bold text-center">3 Players • Select your card and captures manually</p>
+
+            <!-- Betting Controls -->
+            <div id="betting-controls" class="w-full max-w-lg flex flex-col items-center glass p-6 rounded-3xl mt-12">
+                <p class="text-gray-400 text-xs tracking-widest uppercase mb-4 font-bold">Place Your Bet</p>
+                <div class="flex justify-center gap-4 mb-6">
+                    <button class="bet-chip chip-50" onclick="BasraGame.setBet(50)">50</button>
+                    <button class="bet-chip chip-100" onclick="BasraGame.setBet(100)">100</button>
+                    <button class="bet-chip chip-500" onclick="BasraGame.setBet(500)">500</button>
+                    <button class="bet-chip chip-1k" onclick="BasraGame.setBet(1000)">1K</button>
+                </div>
+                <div class="flex items-center gap-6 w-full">
+                    <div class="text-center flex-1">
+                        <div class="text-[10px] text-yellow-600 tracking-widest uppercase">Current Bet</div>
+                        <div id="current-bet-display" class="text-2xl text-yellow-400 font-bold font-serif">50</div>
+                    </div>
+                    <button id="deal-btn" class="deal-btn flex-2 py-4 px-10 rounded-2xl font-black text-xl tracking-widest text-black shadow-lg" onclick="BasraGame.startGame()">
+                        PLAY
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Board -->
+            <div id="game-board" class="w-full flex-col items-center hidden flex-1 relative">
+                
+                <!-- Scoreboards -->
+                <div class="absolute top-0 left-0 glass px-4 py-2 rounded-xl text-xs font-bold text-gray-300">
+                    <div class="text-blue-400">Comp 1</div>
+                    <div>Score: <span id="ai1-score" class="text-white text-lg">0</span></div>
+                    <div>Cards: <span id="ai1-cards-count" class="text-yellow-500">0</span></div>
+                </div>
+                <div class="absolute top-0 right-0 glass px-4 py-2 rounded-xl text-xs font-bold text-gray-300 text-right">
+                    <div class="text-red-400">Comp 2</div>
+                    <div>Score: <span id="ai2-score" class="text-white text-lg">0</span></div>
+                    <div>Cards: <span id="ai2-cards-count" class="text-yellow-500">0</span></div>
+                </div>
+                <div class="absolute bottom-0 right-0 glass px-4 py-2 rounded-xl text-xs font-bold text-gray-300 text-right">
+                    <div class="text-green-400">You</div>
+                    <div>Score: <span id="player-score" class="text-white text-lg">0</span></div>
+                    <div>Cards: <span id="player-cards-count" class="text-yellow-500">0</span></div>
+                </div>
+                <div class="absolute bottom-0 left-0 glass px-4 py-2 rounded-xl text-xs font-bold text-gray-300 text-center">
+                    <div>Deck</div>
+                    <div id="deck-count" class="text-white text-lg">52</div>
+                </div>
+
+                <!-- Opponent Hands with Pictures -->
+                <div class="flex justify-between w-full px-16 mb-4 mt-6">
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col items-center mb-2">
+                            <img src="./omarsameh-removebg-preview.png" alt="Comp 1" class="dealer-avatar border-[3px] border-blue-500 mb-1 shadow-lg">
+                            <span class="text-blue-400 font-bold text-[10px] uppercase tracking-widest">Hamada Spot</span>
+                        </div>
+                        <div id="ai1-hand" class="flex gap-2 h-[100px] scale-[0.8] origin-top"></div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col items-center mb-2">
+                            <img src="./adhamWael-removebg-preview.png" alt="Comp 2" class="dealer-avatar border-[3px] border-red-500 mb-1 shadow-lg">
+                            <span class="text-red-400 font-bold text-[10px] uppercase tracking-widest">Adham Shalaby</span>
+                        </div>
+                        <div id="ai2-hand" class="flex gap-2 h-[100px] scale-[0.8] origin-top"></div>
+                    </div>
+                </div>
+
+                <!-- The Floor -->
+                <div class="w-full flex justify-center items-center my-auto min-h-[140px]">
+                    <div id="floor-cards" class="flex justify-center flex-wrap gap-4 w-full max-w-2xl p-6 bg-black/30 rounded-3xl border border-white/10 min-h-[160px]">
+                        <!-- Floor cards go here -->
+                    </div>
+                </div>
+
+                <!-- Player Hand & Action Button -->
+                <div class="w-full flex flex-col items-center mt-auto pb-4">
+                    <div id="player-hand" class="flex justify-center gap-4 h-[120px] mb-6"></div>
+                    
+                    <button id="confirm-play-btn" class="deal-btn py-3 px-12 rounded-xl font-black text-lg tracking-widest text-black shadow-lg hidden" onclick="BasraGame.confirmPlay()">
+                        PLAY SELECTED
+                    </button>
+                </div>
+
+                <!-- Action Messages -->
+                <div id="action-message" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 text-6xl font-black tracking-widest drop-shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform scale-50 text-center w-full text-yellow-400">
+                    BASRA!
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden flex-col items-center justify-center w-full h-full absolute inset-0 bg-black/90 backdrop-blur-md z-50 rounded-[40px]">
+                <h2 id="result-title" class="text-6xl font-black text-yellow-400 mb-2 drop-shadow-lg">YOU WIN!</h2>
+                <p id="result-subtitle" class="text-xl text-gray-300 mb-8">Most cards bonus (+30) applied!</p>
+                <div class="flex gap-12 mb-10 bg-black/50 p-6 rounded-2xl border border-white/10">
+                    <div class="text-center">
+                        <div class="text-xs text-green-400 uppercase tracking-widest font-bold">You</div>
+                        <div id="res-player-score" class="text-4xl font-bold text-white">0</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-blue-400 uppercase tracking-widest font-bold">Comp 1</div>
+                        <div id="res-ai1-score" class="text-4xl font-bold text-white">0</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-red-400 uppercase tracking-widest font-bold">Comp 2</div>
+                        <div id="res-ai2-score" class="text-4xl font-bold text-white">0</div>
+                    </div>
+                </div>
+                <button class="deal-btn py-4 px-12 rounded-2xl font-black text-xl tracking-widest text-black shadow-lg" onclick="BasraGame.resetToBetting()">
+                    PLAY AGAIN
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="basra.js"></script>
+</body>
+</html>

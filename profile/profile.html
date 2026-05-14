@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Profile | Casino El Al3ab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css"> 
+</head>
+<body class="bg-[#050505] text-white min-h-screen flex flex-col items-center py-12 px-4 font-poppins relative">
+
+    <div class="w-full max-w-4xl flex justify-between items-center mb-8 relative z-50">
+        <button onclick="window.location.href='../index.html'" class="glass px-6 py-3 rounded-2xl text-gray-300 hover:text-white font-bold transition-all hover:bg-white/10">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Lobby
+        </button>
+    </div>
+
+    <div class="glass p-10 rounded-[40px] shadow-2xl w-full max-w-2xl relative z-10 border border-white/5 flex flex-col items-center">
+        
+        <!-- Avatar & Name -->
+        <div class="relative mb-6 group">
+            <img src="https://ui-avatars.com/api/?name=Player&background=c9a84c&color=000&size=150" id="profile-avatar" class="rounded-full border-[4px] border-yellow-500 shadow-[0_0_30px_rgba(201,168,76,0.3)]">
+        </div>
+        
+        <h1 id="profile-username" class="font-cinzel text-4xl text-white font-black tracking-widest mb-1 uppercase">Loading...</h1>
+        <p class="text-gray-400 text-xs tracking-[0.3em] uppercase mb-10">VIP Member</p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-6 w-full mb-10">
+            <div class="bg-black/40 border border-white/10 rounded-3xl p-6 flex flex-col items-center justify-center">
+                <i class="fa-solid fa-wallet text-gray-500 mb-2 text-2xl"></i>
+                <div class="text-[10px] text-gray-400 tracking-[0.2em] uppercase mb-1">Total Balance</div>
+                <div id="profile-balance" class="text-3xl text-green-400 font-bold font-serif">0</div>
+                <div class="text-[10px] text-green-500/50 uppercase tracking-widest mt-1">EGP</div>
+            </div>
+            
+            <div class="bg-black/40 border border-white/10 rounded-3xl p-6 flex flex-col items-center justify-center">
+                <i class="fa-solid fa-star text-gray-500 mb-2 text-2xl"></i>
+                <div class="text-[10px] text-gray-400 tracking-[0.2em] uppercase mb-1">Experience (XP)</div>
+                <div id="profile-xp" class="text-3xl text-blue-400 font-bold font-serif">0</div>
+                <div class="text-[10px] text-blue-500/50 uppercase tracking-widest mt-1">Points</div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="w-full flex gap-4">
+            <button id="logout-btn" onclick="profileLogout()" class="w-full bg-red-600/20 border border-red-500/50 text-red-500 font-bold tracking-widest py-4 rounded-2xl hover:bg-red-600 hover:text-white transition-all uppercase text-sm">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i> Logout
+            </button>
+        </div>
+
+    </div>
+
+<script>
+// دالة لجلب بيانات اللاعب عند التحميل
+async function loadPlayerData() {
+    try {
+        const response = await fetch('../auth/check_session.php');
+        const data = await response.json();
+
+        if (data.isLoggedIn) {
+            // تحديث الاسم
+            document.getElementById('profile-username').innerText = data.user.username;
+            
+            // تحديث الرصيد بصيغة أرقام جميلة (1,000)
+            document.getElementById('profile-balance').innerText = parseInt(data.user.balance).toLocaleString();
+            
+            // تحديث الـ XP
+            document.getElementById('profile-xp').innerText = parseInt(data.user.xp).toLocaleString();
+            
+            // تحديث الأفاتار أوتوماتيك بأول حرف من اسم اللاعب
+            document.getElementById('profile-avatar').src = `https://ui-avatars.com/api/?name=${data.user.username}&background=c9a84c&color=000&size=150`;
+        } else {
+            // لو مش مسجل دخول، اطرده لصفحة اللوجين
+            window.location.href = '../login/login.html';
+        }
+    } catch (error) {
+        console.error("Error loading profile data:", error);
+    }
+}
+
+async function profileLogout() {
+    try {
+        const response = await fetch('../auth/logout.php'); 
+        const result = await response.json();
+
+        if (result.success) {
+            localStorage.removeItem('casino_global_balance');
+            localStorage.removeItem('casino_global_xp');
+            window.location.href = '../login/login.html'; 
+        }
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Failed to logout.");
+    }
+}
+
+// تشغيل الدالة فور تحميل الصفحة
+window.onload = loadPlayerData;
+</script>
+</body>
+</html>

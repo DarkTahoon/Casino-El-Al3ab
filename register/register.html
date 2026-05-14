@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Casino El Al3ab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#050505] text-white min-h-screen flex flex-col items-center justify-center font-poppins relative overflow-hidden">
+    
+    <div class="glass p-10 rounded-[40px] shadow-2xl w-full max-w-md relative z-10 border border-white/5 bg-white/5 backdrop-blur-md">
+        <div class="text-center mb-8">
+            <h1 style="font-family: 'Cinzel', serif;" class="text-4xl text-yellow-500 font-black tracking-widest mb-2">JOIN VIP</h1>
+            <p class="text-gray-400 text-xs tracking-[0.3em] uppercase">Casino El Al3ab</p>
+        </div>
+
+        <!-- تأكد إن الـ ID هنا register-form -->
+        <form id="register-form" class="flex flex-col gap-5">
+            <div class="relative">
+                <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                <input type="text" id="reg-username" placeholder="Username" required class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-yellow-500 transition-all font-semibold">
+            </div>
+            
+            <div class="relative">
+                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                <input type="password" id="reg-password" placeholder="Password" required class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-yellow-500 transition-all font-semibold">
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                <input type="password" id="reg-confirm-password" placeholder="Confirm Password" required class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-yellow-500 transition-all font-semibold">
+            </div>
+
+            <!-- مكان ظهور الرسايل -->
+            <div id="reg-error" class="text-sm text-center font-bold min-h-[20px]"></div>
+
+            <button type="submit" id="submit-btn" class="mt-2 w-full bg-yellow-500 text-black font-black text-lg tracking-widest py-4 rounded-2xl hover:bg-yellow-400 transition-all">
+                CREATE ACCOUNT
+            </button>
+        </form>
+
+        <p class="mt-8 text-sm text-center text-gray-400 font-semibold">
+            Already a member? <a href="../login/login.html" class="text-yellow-500 hover:underline">Login here</a>
+        </p>
+    </div>
+
+    <!-- كود الجافاسكربت - اتأكد إنه قبل قفلة الـ body -->
+    <script>
+        // بنستخدم window.onload عشان نتأكد إن الصفحة حملت بالكامل قبل ما ندور على الفورم
+        window.onload = function() {
+            const form = document.getElementById('register-form');
+            
+            form.onsubmit = async function(e) {
+                e.preventDefault(); // بيوقف الريفريش
+                
+                console.log("Attempting to register..."); // لازم تشوف دي في الـ Console
+
+                const username = document.getElementById('reg-username').value;
+                const password = document.getElementById('reg-password').value;
+                const confirm = document.getElementById('reg-confirm-password').value;
+                const errorDiv = document.getElementById('reg-error');
+                const btn = document.getElementById('submit-btn');
+
+                if (password !== confirm) {
+                    errorDiv.style.color = "red";
+                    errorDiv.textContent = "Passwords do not match!";
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = "PROCESSING...";
+
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+                formData.append('confirm_password', confirm);
+
+                try {
+                    const response = await fetch('register.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const text = await response.text(); // بنقرأ الرد كـ نص الأول عشان لو فيه Error من PHP يظهر
+                    console.log("Raw Server Response:", text);
+
+                    const result = JSON.parse(text); // بنحوله لـ JSON
+
+                    if (result.success) {
+                        errorDiv.style.color = "lightgreen";
+                        errorDiv.textContent = result.message;
+                        setTimeout(() => { window.location.href = '../login/login.html'; }, 1500);
+                    } else {
+                        errorDiv.style.color = "red";
+                        errorDiv.textContent = result.message;
+                        btn.disabled = false;
+                        btn.textContent = "CREATE ACCOUNT";
+                    }
+                } catch (err) {
+                    console.error("Critical Error:", err);
+                    errorDiv.style.color = "red";
+                    errorDiv.textContent = "Connection Error. Check Console.";
+                    btn.disabled = false;
+                    btn.textContent = "CREATE ACCOUNT";
+                }
+            };
+        };
+    </script>
+</body>
+</html>
